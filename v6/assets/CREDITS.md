@@ -4,8 +4,8 @@ Os cinco arquivos GLB de cenário provêm do espelho CC0 https://github.com/syuh
 - building_house: Kenney City Kit
 - building_tower: Kenney Tower Defense Kit
 Autor: Kenney, https://kenney.nl. Licença CC0 1.0.
-Os personagens e demais formas do protótipo são provisórios, gerados no código.
+O cenário também usa formas geradas pelo código.
 
-O instalador opcional em tools/fetch_character.py obtém o modelo Mage e sua textura do repositório oficial de KayKit, Character Pack Adventurers 1.0 (Kay Lousberg, CC0): https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0
+O arquivo character/Mage.glb inclui o modelo, a textura e as animações de Kay Lousberg, do pacote KayKit Character Pack Adventurers 1.0, sob licença CC0 1.0: https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0
 
 Texturas originais City Kit (Suburban) e Tower Defense Kit, espelho https://github.com/shorepine/kenney, CC0. URIs dos dois GLBs ajustadas para atlas distintos.

@@ -11,10 +11,10 @@ Protótipo independente em Godot 4.3+ (GDScript, renderer Compatibility). Não s
 WASD ou setas: andar. Shift: correr. Espaço: pular. Q/R ou arrastar com botão direito: olhar. C: alternar primeira/terceira pessoa. E: interagir. No tablet: joystick, botões e arrastar para olhar.
 
 ## Conteúdo
-Seis destinos, modelos de ambiente GLB Kenney (CC0), física CharacterBody3D, câmera SpringArm3D com colisão, oito cristais, trilha de saltos, visita aos locais, tesouro final e salvamento local. Os locais inicialmente são marcos do cenário, não minijogos completos. O botão Destinos teletransporta a personagem para o marco escolhido. O modelo do avatar padrão é provisório; o script opcional tools/fetch_character.py importa o personagem Mage CC0 de KayKit. A aparência final e o conjunto de animações ainda precisam de seleção e testes.
+Seis destinos, modelos de ambiente GLB Kenney (CC0), física CharacterBody3D, câmera SpringArm3D com colisão, oito cristais, trilha de saltos, visita aos locais, tesouro final e salvamento local. Os locais inicialmente são marcos do cenário, não minijogos completos. O botão Destinos teletransporta a personagem para o marco escolhido. O avatar padrão é o Mage de KayKit (CC0), com animações de repouso, caminhada, corrida e salto. A trilha sobe por cinco plataformas até o último cristal. No tablet, mantenha o joystick pressionado enquanto usa os outros botões.
 
 ## Exportação web para iPad
 Instale os templates de exportação correspondentes à versão do editor (Editor > Manage Export Templates). O preset Web usa Compatibility e thread única. Exporte em build/index.html e sirva toda a pasta por HTTP(S), incluindo os arquivos WASM/PCK. Não abra apenas index.html por file://. O Safari/iPad exige WebGL 2 e testes no dispositivo. A hospedagem nova deve usar subpasta ou endereço próprio; não substituir a versão 5 sem aprovação. Não há telemetria, anúncios, contas, chat ou compras.
 
-## Testes pendentes
-Abrir/importar no Godot, verificar erros de GDScript, renderização e controles, conferir alcance da trilha e colisões dos modelos, testar exportação Web no Safari do iPad. O projeto não foi executado no motor durante a criação. Selecione os modelos finais e só depois recrie os jogos da v5.
+## Validação
+O fluxo da branch importa o projeto no Godot 4.3, verifica a inicialização e gera a exportação Web. Para validar no iPad, jogue no Safari em paisagem e confira a câmera, o joystick com os botões de ação, a trilha de saltos e a persistência do progresso após recarregar a página.

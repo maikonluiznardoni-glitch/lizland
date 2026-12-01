@@ -7,7 +7,10 @@ var player: Player
 var stats: Label
 var hint: Label
 var message: Label
-var minimap: Control
+var touch_buttons: Array[Button] = []
+var sprint_button: Button
+var sprint_finger := -1
+var sprint_mouse := false
 var objects: Array[Dictionary] = []
 var gems: Array[Dictionary] = []
 var collected: Dictionary = {}
@@ -115,7 +118,7 @@ func _build_environment() -> void:
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("#dfe9ff")
-	env.ambient_light_energy = 0.78
+	env.ambient_light_energy = 0.42
 	env.fog_enabled = true
 	env.fog_light_color = Color("#d8e8ee")
 	env.fog_density = 0.007
@@ -123,7 +126,7 @@ func _build_environment() -> void:
 	add_child(world)
 	var sun := DirectionalLight3D.new()
 	sun.light_color = Color("#fff0d2")
-	sun.light_energy = 1.2
+	sun.light_energy = 0.52
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 55
 	add_child(sun)
@@ -170,7 +173,7 @@ func _path(a: Vector3, b: Vector3, width: float = 2.6) -> void:
 	var vec := b - a
 	var middle := (a + b) / 2.0
 	middle.y = 0.025
-	var mesh := _box(middle, Vector3(width, 0.06, vec.length() + 0.2), Color("#e7ca9d"))
+	var mesh := _box(middle, Vector3(width, 0.06, vec.length()), Color("#ceaa78"))
 	mesh.rotation.y = atan2(vec.x, vec.z)
 
 func _place(id: String, title: String, pos: Vector3, description: String, type: String) -> void:
@@ -192,12 +195,15 @@ func _flower(pos: Vector3, color: Color) -> void:
 	_sphere(pos + Vector3(0, .43, 0), Vector3(.26, .13, .26), color)
 
 func _build_world() -> void:
-	_box(Vector3(0, -.42, 0), Vector3(96, .8, 96), Color("#94bd76"), true)
+	_box(Vector3(0, -.42, 0), Vector3(96, .8, 96), Color("#79a65d"), true)
 	# Caminhos conectam a praça, as casas, o portal e o jardim.
-	for target in [Vector3(-15,0,5), Vector3(15,0,5), Vector3(0,0,-25), Vector3(-16,0,-15), Vector3(16,0,-15), Vector3(0,0,24)]:
-		_path(Vector3.ZERO, Vector3(target.x,0,0))
-		if absf(target.z) > 0.1:
-			_path(Vector3(target.x,0,0), target)
+	_path(Vector3(-16,0,0), Vector3(16,0,0))
+	_path(Vector3(0,0,-25), Vector3(0,0,-1.3))
+	_path(Vector3(0,0,1.3), Vector3(0,0,24))
+	for x in [-15.0, 15.0]:
+		_path(Vector3(x,0,1.3), Vector3(x,0,5))
+	for x in [-16.0, 16.0]:
+		_path(Vector3(x,0,-15), Vector3(x,0,-1.3))
 	_cylinder(Vector3(0,.23,0), 2.7, .46, Color("#e9d9c9"))
 	water = _cylinder(Vector3(0,.48,0), 2.25, .08, Color("#75c4de"))
 	water.material_override = _mat(Color("#75c4de"), .2)
@@ -211,7 +217,7 @@ func _build_world() -> void:
 		["castle", "Torre das estrelas", Vector3(0,0,-25), "A torre guarda a surpresa final. Reúna os oito cristais."],
 		["pet", "Jardim dos amigos", Vector3(-16,0,-15), "Explore o bosque e procure cristais escondidos."],
 		["shop", "Vila das flores", Vector3(16,0,-15), "Visite a vila, aprecie as flores e descubra seus arredores."],
-		["park", "Trilha de saltos", Vector3(0,0,24), "Suba nos blocos e encontre a estrela no final da trilha."]
+		["park", "Trilha de saltos", Vector3(0,0,24), "Pule de plataforma em plataforma para alcançar o cristal no alto."]
 	]
 	for loc in locations:
 		var pos: Vector3 = loc[2]
@@ -246,12 +252,16 @@ func _build_world() -> void:
 		var pos := Vector3(rng.randf_range(-26,26),0,rng.randf_range(-23,23))
 		if absf(pos.x) > 3.0 and absf(pos.z) > 3.0:
 			_flower(pos, [Color("#f29cbe"), Color("#f4d36f"), Color("#c5a4ed"), Color("#fff5dd")][i % 4])
-	# Primeiro percurso: cinco plataformas progressivas, com espaço para cair e tentar novamente.
+	# As plataformas sobem em zigue-zague, com espaço para uma tentativa sem corrida.
 	for i in range(5):
-		var x := -2.0 if i % 2 == 0 else 2.0
-		var pos := Vector3(x, .25 + float(i) * .22, 25.0 + float(i) * 2.7)
-		_box(pos, Vector3(3.1,.5,2.8), [Color("#dd9bbb"),Color("#9dbde4"),Color("#c4a5df")][i%3], true)
-	var gem_positions := [Vector3(-6,.75,7),Vector3(6,.75,-7),Vector3(-11,.75,13),Vector3(11,.75,13),Vector3(-10,.75,-11),Vector3(10,.75,-11),Vector3(5,.75,-23),Vector3(-2,2.0,35.8)]
+		var x := -1.5 if i % 2 == 0 else 1.5
+		var top := 0.65 + float(i) * 0.54
+		var pos := Vector3(x, top - .25, 25.0 + float(i) * 2.7)
+		var color: Color = [Color("#dd9bbb"), Color("#9dbde4"), Color("#c4a5df")][i % 3]
+		_box(pos, Vector3(2.8, .5, 2.4), color, true)
+		_box(pos + Vector3(0, .12, 0), Vector3(2.81, .12, 2.41), color.lightened(.25))
+		_box(Vector3(pos.x, (top - .5) / 2.0, pos.z), Vector3(.62, top - .5, .62), color.darkened(.22))
+	var gem_positions := [Vector3(-6,.75,7),Vector3(6,.75,-7),Vector3(-11,.75,13),Vector3(11,.75,13),Vector3(-10,.75,-11),Vector3(10,.75,-11),Vector3(5,.75,-23),Vector3(-1.5,3.56,35.8)]
 	for i in range(gem_positions.size()):
 		var mesh := PrismMesh.new()
 		mesh.size = Vector3(.48,.72,.48)
@@ -289,6 +299,7 @@ func _button(text_value: String) -> Button:
 	button.add_theme_stylebox_override("hover", _panel_style(Color("#725daa")))
 	button.add_theme_stylebox_override("pressed", _panel_style(Color("#987ac2")))
 	button.focus_mode = Control.FOCUS_NONE
+	touch_buttons.append(button)
 	return button
 
 func _build_hud() -> void:
@@ -359,10 +370,16 @@ func _build_hud() -> void:
 	var action := _button("Interagir")
 	actions.add_child(action)
 	action.pressed.connect(_interact)
-	var run := _button("Correr")
-	actions.add_child(run)
-	run.button_down.connect(func(): player.sprint_touch = true)
-	run.button_up.connect(func(): player.sprint_touch = false)
+	sprint_button = _button("Correr")
+	actions.add_child(sprint_button)
+	sprint_button.button_down.connect(func():
+		sprint_mouse = true
+		_update_sprint()
+	)
+	sprint_button.button_up.connect(func():
+		sprint_mouse = false
+		_update_sprint()
+	)
 	destination_panel = PanelContainer.new()
 	root_ui.add_child(destination_panel)
 	destination_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
@@ -383,6 +400,39 @@ func _build_hud() -> void:
 	destinations.add_child(close)
 	close.pressed.connect(destination_panel.hide)
 	destination_panel.hide()
+
+func _input(event: InputEvent) -> void:
+	if not event is InputEventScreenTouch:
+		return
+	if not event.pressed or event.canceled:
+		if event.index == sprint_finger:
+			sprint_finger = -1
+			_update_sprint()
+			get_viewport().set_input_as_handled()
+		return
+	# O menu de destinos aparece sobre os controles.
+	for i in range(touch_buttons.size() - 1, -1, -1):
+		var button := touch_buttons[i]
+		if not button.is_visible_in_tree() or not button.get_global_rect().has_point(event.position):
+			continue
+		get_viewport().set_input_as_handled()
+		if button == sprint_button:
+			if sprint_finger == -1:
+				sprint_finger = event.index
+				_update_sprint()
+		else:
+			button.pressed.emit()
+		return
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and sprint_button != null:
+		sprint_finger = -1
+		sprint_mouse = false
+		_update_sprint()
+
+func _update_sprint() -> void:
+	player.sprint_touch = sprint_mouse or sprint_finger != -1
+	sprint_button.text = "Correndo" if player.sprint_touch else "Correr"
 
 func _toggle_destinations() -> void:
 	destination_panel.visible = not destination_panel.visible

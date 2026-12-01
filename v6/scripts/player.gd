@@ -22,7 +22,7 @@ var pitch := -0.20
 var elapsed := 0.0
 var respawn := Vector3(0, 0.15, 8)
 var touch_camera_id := -1
-var model_offset := 0.0
+var active_clip: StringName
 signal interact_requested
 
 func _ready() -> void:
@@ -70,6 +70,10 @@ func _load_character() -> void:
 			var model := scene.instantiate() as Node3D
 			if model != null:
 				visual.add_child(model)
+				for accessory_name in ["Spellbook", "Spellbook_open", "1H_Wand", "2H_Staff"]:
+					var accessory := model.find_child(accessory_name, true, false) as Node3D
+					if accessory != null:
+						accessory.hide()
 				var bounds := _bounds(model, model.global_transform.affine_inverse())
 				if bounds.size.y > 0.01:
 					var factor: float = 1.65 / bounds.size.y
@@ -77,12 +81,14 @@ func _load_character() -> void:
 					model.position = -Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z) * factor
 					anim = _find_animation(model)
 					if anim != null:
-						_play_clip(["idle", "stand"])
+						_play_clip(&"Idle")
 					return
 	# Avatar provisório: substituível sem mudar o controlador.
 	_build_placeholder()
 
 func _bounds(root: Node3D, inverse: Transform3D) -> AABB:
+	if not root.visible:
+		return AABB()
 	var merged := AABB()
 	var started := false
 	if root is MeshInstance3D:
@@ -109,15 +115,13 @@ func _find_animation(node: Node) -> AnimationPlayer:
 			return a
 	return null
 
-func _play_clip(words: Array[String]) -> void:
-	if anim == null:
+func _play_clip(clip: StringName, loop := true) -> void:
+	if active_clip == clip or not anim.has_animation(clip):
 		return
-	for word in words:
-		for clip in anim.get_animation_list():
-			if String(clip).to_lower().contains(word):
-				if anim.current_animation != clip or not anim.is_playing():
-					anim.play(clip, 0.18)
-				return
+	var animation := anim.get_animation(clip)
+	animation.loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
+	active_clip = clip
+	anim.play(clip, 0.15)
 
 func _sphere(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
 	var mesh := SphereMesh.new()
@@ -185,11 +189,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if event.pressed and event.position.x > get_viewport().get_visible_rect().size.x * 0.40 and touch_camera_id == -1:
 			touch_camera_id = event.index
-		elif not event.pressed and event.index == touch_camera_id:
+		elif (not event.pressed or event.canceled) and event.index == touch_camera_id:
 			touch_camera_id = -1
 	if event is InputEventScreenDrag and event.index == touch_camera_id:
 		yaw -= event.relative.x * 0.006
 		pitch = clampf(pitch - event.relative.y * 0.006, -0.95, 0.60)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		touch_camera_id = -1
 
 func _physics_process(delta: float) -> void:
 	elapsed += delta
@@ -216,14 +224,14 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	var moving := Vector2(velocity.x, velocity.z).length() > 0.25
 	if moving:
-		visual.rotation.y = lerp_angle(visual.rotation.y, atan2(velocity.x, velocity.z) + model_offset, 1.0 - exp(-delta * 12.0))
+		visual.rotation.y = lerp_angle(visual.rotation.y, atan2(velocity.x, velocity.z), 1.0 - exp(-delta * 12.0))
 	if anim != null:
 		if not is_on_floor():
-			_play_clip(["jump", "fall"])
+			_play_clip(&"Jump_Idle", false)
 		elif moving:
-			_play_clip(["run", "walk"] if running else ["walk", "run"])
+			_play_clip(&"Running_A" if running else &"Walking_A")
 		else:
-			_play_clip(["idle", "stand"])
+			_play_clip(&"Idle")
 	else:
 		for i in range(legs.size()):
 			var swing := sin(elapsed * (13.0 if running else 9.0) + float(i) * PI) * (0.55 if moving else 0.0)
