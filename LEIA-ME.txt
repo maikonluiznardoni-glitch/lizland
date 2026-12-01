@@ -1,0 +1,18 @@
+LIZLAND 2.0 — Cidade Mágica
+
+PUBLICAR GRATUITAMENTE NO GITHUB PAGES
+1. Descompacte o ZIP. Crie um repositório público chamado lizland no GitHub.
+2. Envie os arquivos que estão na raiz do ZIP (index.html, manifest.webmanifest, sw.js, icon-192.png, icon-512.png e este guia). Não envie apenas o ZIP nem uma pasta extra.
+3. Em Settings > Pages, Source: Deploy from a branch. Branch: main, /(root). Save.
+4. Aguarde a implantação indicar sucesso em Settings > Pages. O endereço normalmente será https://SEU-USUARIO.github.io/lizland/.
+
+NO IPAD
+Abra o endereço no Safari. Toque em Compartilhar > Adicionar à Tela de Início > Adicionar. Se aparecer a opção Abrir como App da Web, ative-a. O ícone abre o jogo. Use preferencialmente na horizontal; funciona também na vertical.
+Depois de carregar online e o cache ser instalado, a versão publicada foi preparada para funcionar offline (o armazenamento do iPad pode ser limpo pelo sistema). Para atualização, abra com internet.
+
+COMO JOGAR
+Setas ou toque nos prédios para andar; toque em Entrar quando estiver próximo. Atalhos também abrem cada jogo diretamente. Visão alterna o zoom, ⟳ gira a câmera, Pular faz a personagem saltar. Colete 8 estrelas espalhadas pela cidade. A casa permite escolher as cores externas e decorar o quarto. Personalize a personagem em Moda e Beleza.
+No computador: WASD/setas, espaço e Enter. Os outros 7 jogos continuam disponíveis.
+
+PRIVACIDADE E LIMITES
+Sem anúncios, compras, chat, contas, bibliotecas externas ou rastreadores próprios. Progresso é salvo localmente, não é sincronizado entre aparelhos. A cidade usa geometria 3D projetada em canvas, com visual simples; minijogos anteriores são 2D. Área dos pais: lembrete de pausa, não bloqueio protegido. GitHub Pages público: não inclua fotos reais, sobrenomes, endereço ou informações da criança. Se substituir versão anterior no mesmo endereço, o jogo conserva a chave de armazenamento original; dados de outro endereço não migram automaticamente.
