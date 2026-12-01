@@ -1,6 +1,0 @@
-const CACHE='lizland-city-v5.0.0';
-const CORE=['./','./index.html','./games3d.js?v=50','./world5.js?v=50','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
-const ENGINE='https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(async c=>{await c.addAll(CORE);try{await c.add(new Request(ENGINE,{mode:'cors'}))}catch(_){}}).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('lizland-city-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.href===ENGINE){e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(async r=>{if(r.ok)(await caches.open(CACHE)).put(e.request,r.clone());return r})));return}if(u.origin!==self.location.origin)return;if(e.request.mode==='navigate'||/\/(games3d|world5)\.js$/.test(u.pathname)){e.respondWith(fetch(e.request).then(async r=>{if(r.ok)(await caches.open(CACHE)).put(e.request.mode==='navigate'?'./index.html':e.request,r.clone());return r}).catch(()=>caches.match(e.request.mode==='navigate'?'./index.html':e.request)))}else e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));});
