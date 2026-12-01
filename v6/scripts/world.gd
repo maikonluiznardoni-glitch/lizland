@@ -3,7 +3,7 @@ extends Node3D
 const Player = preload("res://scripts/player.gd")
 const Joystick = preload("res://scripts/joystick.gd")
 const SAVE_PATH = "user://lizland6.cfg"
-var player: CharacterBody3D
+var player: Player
 var stats: Label
 var hint: Label
 var message: Label
@@ -319,14 +319,21 @@ func _build_hud() -> void:
 	home_button.pressed.connect(func(): player.position = player.respawn; player.velocity = Vector3.ZERO)
 	message = _label("", 21)
 	root_ui.add_child(message)
-	message.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	message.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	message.offset_left = 185
+	message.offset_right = -185
 	message.offset_top = 75
+	message.offset_bottom = 127
+	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint = _label("", 19)
 	root_ui.add_child(hint)
-	hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	hint.offset_top = -188
-	hint.offset_bottom = -148
+	hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	hint.offset_left = 200
+	hint.offset_right = -175
+	hint.offset_top = -105
+	hint.offset_bottom = -56
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var stick := Joystick.new()
 	root_ui.add_child(stick)
@@ -341,7 +348,7 @@ func _build_hud() -> void:
 	actions.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	actions.offset_left = -146
 	actions.offset_right = -20
-	actions.offset_top = -188
+	actions.offset_top = -252
 	actions.offset_bottom = -20
 	var camera_button := _button("Câmera")
 	actions.add_child(camera_button)
@@ -361,8 +368,8 @@ func _build_hud() -> void:
 	destination_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
 	destination_panel.offset_left = -270
 	destination_panel.offset_right = -12
-	destination_panel.offset_top = -170
-	destination_panel.offset_bottom = 170
+	destination_panel.offset_top = -240
+	destination_panel.offset_bottom = 240
 	destination_panel.add_theme_stylebox_override("panel", _panel_style(Color("#352a58")))
 	var destinations := VBoxContainer.new()
 	destination_panel.add_child(destinations)
