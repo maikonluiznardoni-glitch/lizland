@@ -1,0 +1,61 @@
+name: LizLand 6 - teste e exportacao Web
+
+on:
+  push:
+    branches: [godot-v6]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  godot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar Godot 4.3 e templates oficiais
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION=4.3-stable
+          BASE=https://github.com/godotengine/godot-builds/releases/download/$VERSION
+          curl --fail --location --retry 3 "$BASE/Godot_v${VERSION}_linux.x86_64.zip" -o /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          install -m755 "/tmp/godot/Godot_v${VERSION}_linux.x86_64" "$HOME/godot"
+          curl --fail --location --retry 3 "$BASE/Godot_v${VERSION}_export_templates.tpz" -o /tmp/templates.tpz
+          unzip -q /tmp/templates.tpz -d /tmp/godot-templates
+          mkdir -p "$HOME/.local/share/godot/export_templates"
+          mv /tmp/godot-templates/templates "$HOME/.local/share/godot/export_templates/4.3.stable"
+      - name: Importar projeto
+        run: |
+          set -o pipefail
+          "$HOME/godot" --headless --path v6 --editor --import 2>&1 | tee import.log
+          if grep -Eq 'SCRIPT ERROR|Parse Error|Failed to load script' import.log; then exit 1; fi
+      - name: Teste de inicializacao
+        run: |
+          set -o pipefail
+          "$HOME/godot" --headless --path v6 --quit-after 180 2>&1 | tee smoke.log
+          if grep -Eq 'SCRIPT ERROR|Parse Error|Failed to load script' smoke.log; then exit 1; fi
+      - name: Exportar Web
+        run: |
+          set -o pipefail
+          mkdir -p v6/build
+          "$HOME/godot" --headless --path v6 --export-release Web build/index.html 2>&1 | tee export.log
+          test -s v6/build/index.html
+          test -s v6/build/index.wasm
+          test -s v6/build/index.pck
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lizland6-web
+          path: v6/build/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lizland6-test-logs
+          path: |
+            import.log
+            smoke.log
+            export.log
+          if-no-files-found: ignore
