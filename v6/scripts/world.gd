@@ -2,6 +2,8 @@ extends Node3D
 
 const Player = preload("res://scripts/player.gd")
 const Joystick = preload("res://scripts/joystick.gd")
+const MinigameWindow = preload("res://scripts/minigame_window.gd")
+const GAME_LOCATIONS := ["house", "studio", "pet", "shop"]
 const SAVE_PATH = "user://lizland6.cfg"
 var player: Player
 var stats: Label
@@ -24,6 +26,8 @@ var materials: Dictionary = {}
 var destination_map: Array[Dictionary] = []
 var destination_panel: PanelContainer
 var root_ui: Control
+var minigame: MinigameWindow
+var stick: Joystick
 var water: MeshInstance3D
 
 func _ready() -> void:
@@ -212,8 +216,8 @@ func _build_world() -> void:
 	_sphere(Vector3(0,1.53,0), Vector3(.3,.55,.3), Color("#b8e9ef"), .18)
 	_collision(Vector3(0,.5,0), Vector3(5.4,1.0,5.4))
 	var locations := [
-		["house", "Minha casa", Vector3(-15,0,5), "A primeira casa do vale. Os interiores completos serão adicionados depois."],
-		["studio", "Ateliê criativo", Vector3(15,0,5), "Um lugar para criar e pintar. O ateliê completo ainda está em desenvolvimento."],
+		["house", "Minha casa", Vector3(-15,0,5), "Decore sua casa."],
+		["studio", "Ateliê criativo", Vector3(15,0,5), "Escolha uma escultura e pinte no ateliê."],
 		["castle", "Torre das estrelas", Vector3(0,0,-25), "A torre guarda a surpresa final. Reúna os oito cristais."],
 		["pet", "Jardim dos amigos", Vector3(-16,0,-15), "Explore o bosque e procure cristais escondidos."],
 		["shop", "Vila das flores", Vector3(16,0,-15), "Visite a vila, aprecie as flores e descubra seus arredores."],
@@ -346,7 +350,7 @@ func _build_hud() -> void:
 	hint.offset_bottom = -56
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var stick := Joystick.new()
+	stick = Joystick.new()
 	root_ui.add_child(stick)
 	stick.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	stick.offset_left = 28
@@ -402,7 +406,7 @@ func _build_hud() -> void:
 	destination_panel.hide()
 
 func _input(event: InputEvent) -> void:
-	if not event is InputEventScreenTouch:
+	if minigame != null or not event is InputEventScreenTouch:
 		return
 	if not event.pressed or event.canceled:
 		if event.index == sprint_finger:
@@ -445,6 +449,8 @@ func _update_stats() -> void:
 	stats.text = "LIZLAND 6   |   Estrelas %d   |   Cristais %d/8" % [stars,collected.size()]
 
 func _interact() -> void:
+	if minigame != null:
+		return
 	if nearby.is_empty():
 		_notice("Aproxime-se de um lugar para interagir.")
 		return
@@ -462,10 +468,49 @@ func _interact() -> void:
 		stars += 2
 		_save_progress()
 		_update_stats()
-	_notice(nearby["description"])
+	if id in GAME_LOCATIONS:
+		_open_minigame(id, nearby["name"])
+	else:
+		_notice(nearby["description"])
+
+func _open_minigame(id: String, title: String) -> void:
+	destination_panel.hide()
+	stick._release()
+	player.touch_camera_id = -1
+	player.jump_requested = false
+	sprint_mouse = false
+	sprint_finger = -1
+	_update_sprint()
+	player.velocity = Vector3.ZERO
+	player.set_physics_process(false)
+	player.set_process_unhandled_input(false)
+	root_ui.hide()
+	minigame = MinigameWindow.new()
+	root_ui.get_parent().add_child(minigame)
+	minigame.closed.connect(_close_minigame)
+	minigame.won.connect(_award_minigame.bind(id))
+	minigame.open_game(id, title, visited.has("game_" + id))
+
+func _award_minigame(id: String) -> void:
+	var key := "game_" + id
+	if visited.has(key):
+		return
+	visited[key] = true
+	stars += 5
+	_save_progress()
+	_update_stats()
+
+func _close_minigame() -> void:
+	minigame.hide()
+	minigame.set_process_input(false)
+	minigame.queue_free()
+	minigame = null
+	root_ui.show()
+	player.set_process_unhandled_input(true)
+	player.set_physics_process(true)
 
 func _process(delta: float) -> void:
-	if player == null:
+	if player == null or minigame != null:
 		return
 	elapsed += delta
 	if notice_left > 0:
