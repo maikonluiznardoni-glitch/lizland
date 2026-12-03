@@ -162,7 +162,7 @@ func _new_order() -> void:
 	var names := PackedStringArray()
 	for flower in order:
 		names.append(FLOWERS[flower])
-	instructions.text = "Buquê %d de %d — toque nas flores nesta ordem:\n%s" % [delivered + 1, BOUQUETS, "  →  ".join(names)]
+	instructions.text = "Buquê %d de %d — toque nas flores nesta ordem:\n%s" % [delivered + 1, BOUQUETS, ",  ".join(names)]
 
 func _pick_flower(index: int) -> void:
 	if finished or game_id != "shop":
